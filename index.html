@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Sistema de Divisão de Contrato</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f9;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h2 {
+      text-align: center;
+      color: #333;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    button {
+      margin-top: 15px;
+      width: 100%;
+      padding: 10px;
+      background: #007BFF;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    .resultado {
+      margin-top: 20px;
+      padding: 15px;
+      background: #e9ecef;
+      border-radius: 6px;
+    }
+    .resultado p {
+      margin: 8px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Divisão de Contrato</h2>
+    
+    <label for="contrato">Valor do Contrato (R$):</label>
+    <input type="number" id="contrato" placeholder="Ex: 40000">
+
+    <label for="funcionarios">Número de Participantes:</label>
+    <input type="number" id="funcionarios" placeholder="Ex: 8">
+
+    <label for="socios">Número de Sócios:</label>
+    <input type="number" id="socios" placeholder="Ex: 2">
+
+    <label for="percFunc">Porcentagem para Participantes (%):</label>
+    <input type="number" id="percFunc" placeholder="Ex: 50" value="55" oninput="ajustarSocios()">
+
+    <label for="percSocio">Porcentagem para Sócios (%):</label>
+    <input type="number" id="percSocio" readonly>
+
+    <p><strong>Caixa fixo:</strong> 20%</p>
+
+    <button onclick="calcular()">Calcular</button>
+
+    <div class="resultado" id="resultado"></div>
+  </div>
+
+  <script>
+    function ajustarSocios() {
+      const percFunc = parseFloat(document.getElementById("percFunc").value) || 0;
+      const percSocio = 80 - percFunc; // sempre completa os 80%
+      document.getElementById("percSocio").value = percSocio >= 0 ? percSocio : 0;
+    }
+
+    function calcular() {
+      const contrato = parseFloat(document.getElementById("contrato").value);
+      const funcionarios = parseInt(document.getElementById("funcionarios").value);
+      const socios = parseInt(document.getElementById("socios").value);
+      const percFunc = parseFloat(document.getElementById("percFunc").value);
+      const percSocio = parseFloat(document.getElementById("percSocio").value);
+
+      if (isNaN(contrato) || isNaN(funcionarios) || isNaN(socios)) {
+        alert("Preencha todos os campos corretamente!");
+        return;
+      }
+
+      if (funcionarios <= 0 || socios <= 0) {
+        alert("Número de funcionários e sócios deve ser maior que zero!");
+        return;
+      }
+
+      if (percFunc < 0 || percFunc > 80) {
+        alert("A porcentagem dos funcionários deve estar entre 0% e 80%!");
+        return;
+      }
+
+      // Cálculos
+      const valorFuncionarios = (contrato * (percFunc / 100)) / funcionarios;
+      const valorSocios = (contrato * (percSocio / 100)) / socios;
+      const valorCaixa = contrato * 0.20;
+
+      document.getElementById("resultado").innerHTML = `
+        <p><strong>Funcionário:</strong> R$ ${valorFuncionarios.toFixed(2)} cada (${percFunc}% do contrato)</p>
+        <p><strong>Sócio:</strong> R$ ${valorSocios.toFixed(2)} cada (${percSocio}% do contrato)</p>
+        <p><strong>Caixa:</strong> R$ ${valorCaixa.toFixed(2)} (20% fixo)</p>
+      `;
+    }
+
+    // inicializa o valor dos sócios ao carregar
+    ajustarSocios();
+  </script>
+</body>
+</html>
